@@ -145,7 +145,7 @@ const TAMBAHAN: [string, number, number, number, number, Pola, boolean][] = [
   ['KU3', 9, 10, 4, 100, 'ku', true],
   ['KU1', 1, 3, 4, 40, 'ku', false],
   ['KU2', 1, 3, 4, 40, 'ku', false],
-  ['TULT', 2, 6, 2, 40, 'tult', false],
+  ['TULT', 2, 19, 5, 40, 'tult', false],
   ['D', 1, 3, 1, 40, 'huruf', false],
   ['E', 1, 3, 1, 40, 'huruf', false],
   ['F', 1, 3, 1, 40, 'huruf', false],
@@ -161,6 +161,19 @@ const TAMBAHAN: [string, number, number, number, number, Pola, boolean][] = [
   ['INTATA', 1, 3, 1, 40, 'kata', false],
   ['SEBATIK', 1, 3, 1, 40, 'kata', false],
   ['SELARU', 1, 3, 1, 40, 'kata', false],
+];
+
+const FASILITAS_RAPAT = ['Layar TV', 'AC', 'Mikrofon'];
+// ruang non-kelas di TULT: serbaguna, rapat dan sidang
+const TULT_KHUSUS: [string, number, number, string, string[]][] = [
+  ['TULT 0101', 1, 100, 'Ruang serbaguna', FASILITAS_AUD],
+  ['TULT 0102', 1, 100, 'Ruang serbaguna', FASILITAS_AUD],
+  ['TULT 0506', 5, 20, 'Ruang rapat', FASILITAS_RAPAT],
+  ['TULT 1006', 10, 20, 'Ruang rapat', FASILITAS_RAPAT],
+  ['TULT 1506', 15, 20, 'Ruang rapat', FASILITAS_RAPAT],
+  ['TULT 2001', 20, 20, 'Ruang sidang', FASILITAS_RAPAT],
+  ['TULT 2002', 20, 20, 'Ruang rapat', FASILITAS_RAPAT],
+  ['TULT 2003', 20, 80, 'Ruang serbaguna', FASILITAS_AUD],
 ];
 
 const dua = (n: number) => String(n).padStart(2, '0');
@@ -184,6 +197,11 @@ const EXTRA: R0[] = TAMBAHAN.flatMap(([b, dari, sampai, jml, cap, pola, aud]) =>
   }
   return out;
 });
+for (const [code, floor, cap, type, facs] of TULT_KHUSUS) {
+  if (ada.has(code.toLowerCase())) continue;
+  ada.add(code.toLowerCase());
+  EXTRA.push({ code, b: 'TULT', floor, cap, active: true, type, facs, photos: 2 });
+}
 
 const rooms: Room[] = [...R, ...EXTRA].map((r) => ({
   id: roomIdOf(r.code),
