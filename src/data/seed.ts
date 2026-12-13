@@ -2,7 +2,7 @@
 import { addDays, dateTiny, dayMonth, toISO, todayISO, weekday } from '@/lib/time';
 import type { Booking, BookingStatus, Building, DB, Level, Notification, Room, User } from './types';
 
-export const DB_VERSION = 9;
+export const DB_VERSION = 10;
 
 export const DEMO_PASSWORD = 'siruang2026';
 
@@ -137,7 +137,55 @@ const R: R0[] = [
 
 export const roomIdOf = (code: string) => code.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-const rooms: Room[] = R.map((r) => ({
+const FASILITAS_KELAS = ['Proyektor', 'AC', 'Papan tulis'];
+const FASILITAS_AUD = ['Proyektor', 'AC', 'Sound system', 'Mikrofon'];
+type Pola = 'ku' | 'tult' | 'huruf' | 'kata';
+const TAMBAHAN: [string, number, number, number, number, Pola, boolean][] = [
+  ['KU3', 1, 8, 4, 50, 'ku', false],
+  ['KU3', 9, 10, 4, 100, 'ku', true],
+  ['KU1', 1, 3, 4, 40, 'ku', false],
+  ['KU2', 1, 3, 4, 40, 'ku', false],
+  ['TULT', 2, 6, 2, 40, 'tult', false],
+  ['D', 1, 3, 1, 40, 'huruf', false],
+  ['E', 1, 3, 1, 40, 'huruf', false],
+  ['F', 1, 3, 1, 40, 'huruf', false],
+  ['N', 1, 3, 1, 40, 'huruf', false],
+  ['O', 1, 3, 1, 40, 'huruf', false],
+  ['P', 1, 3, 1, 40, 'huruf', false],
+  ['C', 1, 3, 1, 40, 'huruf', false],
+  ['G', 1, 3, 1, 40, 'huruf', false],
+  ['MIOSSU', 1, 3, 1, 40, 'kata', false],
+  ['MARATUA', 1, 5, 1, 40, 'kata', false],
+  ['MANTERAWU', 1, 4, 1, 40, 'kata', false],
+  ['KAWALUSU', 1, 3, 1, 40, 'kata', false],
+  ['INTATA', 1, 3, 1, 40, 'kata', false],
+  ['SEBATIK', 1, 3, 1, 40, 'kata', false],
+  ['SELARU', 1, 3, 1, 40, 'kata', false],
+];
+
+const dua = (n: number) => String(n).padStart(2, '0');
+const namaRuang = (g: string, lantai: number, no: number, pola: Pola) =>
+  pola === 'ku' ? `${g}.${dua(lantai)}.${dua(no)}`
+  : pola === 'tult' ? `TULT ${dua(lantai)}${dua(no)}`
+  : pola === 'huruf' ? `${g}${lantai}${dua(no)}`
+  : `${g[0]}${g.slice(1).toLowerCase()} ${lantai}${dua(no)}`;
+
+// ruangan tambahan, sama dengan yang dimasukkan ke database; tidak dipakai untuk pengajuan contoh
+const ada = new Set(R.map((r) => r.code.toLowerCase()));
+const EXTRA: R0[] = TAMBAHAN.flatMap(([b, dari, sampai, jml, cap, pola, aud]) => {
+  const out: R0[] = [];
+  for (let lantai = dari; lantai <= sampai; lantai++) {
+    for (let no = 1; no <= jml; no++) {
+      const code = namaRuang(b, lantai, no, pola);
+      if (ada.has(code.toLowerCase())) continue;
+      ada.add(code.toLowerCase());
+      out.push({ code, b, floor: lantai, cap, active: true, type: aud ? 'Auditorium seminar' : 'Ruang kelas', facs: aud ? FASILITAS_AUD : FASILITAS_KELAS, photos: 2 });
+    }
+  }
+  return out;
+});
+
+const rooms: Room[] = [...R, ...EXTRA].map((r) => ({
   id: roomIdOf(r.code),
   name: r.code,
   buildingId: bid(r.b),
