@@ -52,6 +52,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1e605875-48a6-4614-b01c-9a5b5b9f4faf"
+      }
+    },
+    "owner": "kyaruchan"
   }
 }
